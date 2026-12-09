@@ -8,7 +8,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4" alt="Windows 10 / 11 x64">
-  <img src="https://img.shields.io/badge/version-0.3.2-2563EB" alt="版本 0.3.2">
+  <img src="https://img.shields.io/badge/version-0.3.3-2563EB" alt="版本 0.3.3">
   <img src="https://img.shields.io/badge/Rust-Win32-DEA584" alt="Rust + Win32">
   <img src="https://img.shields.io/badge/license-Noncommercial-64748B" alt="非商业许可">
 </p>
@@ -54,12 +54,17 @@
 
 ## 开始使用
 
-1. 从 [Releases 下载 Windows x64 发布包](https://github.com/Ciender/qingqu-ocr/releases/latest)，解压 `qingqu-ocr-0.3.2-windows-x64.zip`，运行 `qingqu-ocr.exe`。更新前先从托盘彻底退出旧版。
+1. 从 [Releases 下载 Windows x64 发布包](https://github.com/Ciender/qingqu-ocr/releases/latest)，解压 `qingqu-ocr-0.3.3-windows-x64.zip`，运行 `qingqu-ocr.exe`。更新前先从托盘彻底退出旧版。
 2. 打开 **设置 → API 服务**，填写你要使用的服务凭据，以及所需的地域、模型或地址。
 3. 打开 **设置 → 调用配置**，按“功能 → API 服务 → 具体接口”选择各任务的绑定，保存并应用。
 4. 按 **`Alt+Q`** 截图识别，或按 **`Alt+V`** 打开剪贴板文字 / 图片。
 
 图片识别可以跟随文字配置，也可以独立设置。云服务可能收费，程序不提供 API Key；可用接口、语言及账户权限由服务商决定。
+
+### 0.3.3 更新
+
+- 修复 OCR 原文、译文和剪贴板文字便签在输入或删除长文本时的横向抖动。编辑器为竖滚动条保留固定宽度，滚动条启用或禁用时保持折行宽度稳定。
+- Alt+V 打开剪贴板图片时保留当前窗口的输入焦点，避免浮窗弹出打断正在使用的应用。MobaXterm 远程会话中的 CLI 拖选问题仍有待实测。
 
 ### 0.3.2 更新
 
