@@ -644,7 +644,8 @@ pub fn create(
             hwnd,
             if tray_launch {
                 SW_HIDE
-            } else if role == 9 {
+            } else if matches!(role, 3 | 9) {
+                // Keep the current application's input focus when a picture is pinned.
                 SW_SHOWNOACTIVATE
             } else {
                 SW_SHOW

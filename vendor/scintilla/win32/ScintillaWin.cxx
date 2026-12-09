@@ -2720,10 +2720,18 @@ void ScintillaWin::SetHorizontalScrollPos() {
 bool ScintillaWin::ChangeScrollRange(int nBar, int nMin, int nMax, UINT nPage) noexcept {
 	SCROLLINFO sci = { sizeof(sci), SIF_PAGE | SIF_RANGE, 0, 0, 0, 0, 0 };
 	GetScrollInfo(nBar, &sci);
-	if ((sci.nMin != nMin) || (sci.nMax != nMax) ||	(sci.nPage != nPage)) {
+	const bool vertical = nBar == SB_VERT;
+	const bool visibilityChanged = vertical &&
+		((::GetWindowLongPtr(MainHWND(), GWL_STYLE) & WS_VSCROLL) != 0) != verticalScrollBarVisible;
+	if ((sci.nMin != nMin) || (sci.nMax != nMax) || (sci.nPage != nPage) || visibilityChanged) {
 		sci.nMin = nMin;
 		sci.nMax = nMax;
 		sci.nPage = nPage;
+		// Reserve the gutter while a wrapped document fits. Showing or hiding
+		// it at the scroll threshold changes the wrap width during typing.
+		if (vertical && verticalScrollBarVisible) {
+			sci.fMask |= SIF_DISABLENOSCROLL;
+		}
 		SetScrollInfo(nBar, &sci, TRUE);
 		return true;
 	}

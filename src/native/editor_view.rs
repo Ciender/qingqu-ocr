@@ -97,6 +97,43 @@ mod tests {
     }
 
     #[test]
+    fn wrapped_editing_keeps_the_text_width_at_the_vertical_scroll_threshold() {
+        use super::super::scintilla::api::*;
+        unsafe {
+            let owned = Editor::new();
+            let editor = owned.hwnd;
+            // Two visible rows. Type through the soft-wrap boundary repeatedly.
+            let line_height = SendMessageW(editor, SCI_TEXTHEIGHT, 0, 0) as i32;
+            MoveWindow(editor, 0, 0, 200, 2 * line_height, 0);
+            ShowWindow(owned.parent, SW_SHOWNOACTIVATE);
+            let repaint = || {
+                RedrawWindow(editor, null(), null_mut(), RDW_INVALIDATE | RDW_UPDATENOW);
+            };
+            let first_line = "自动折行ABC";
+            set_text(editor, &format!("{first_line}\n"));
+            repaint();
+            let width = super::super::win::dimensions(editor).0;
+            SendMessageW(editor, EM_SETSEL, usize::MAX, -1);
+            for _ in 0..80 {
+                SendMessageW(editor, WM_CHAR, '字' as usize, 0);
+                repaint();
+                assert_eq!(super::super::win::dimensions(editor).0, width);
+                assert_eq!(SendMessageW(editor, SCI_GETXOFFSET, 0, 0), 0);
+            }
+            assert!(SendMessageW(editor, SCI_WRAPCOUNT, 1, 0) > 1);
+            SendMessageW(editor, WM_VSCROLL, SB_BOTTOM as usize, 0);
+            assert!(SendMessageW(editor, SCI_GETFIRSTVISIBLELINE, 0, 0) > 0);
+            for _ in 0..80 {
+                SendMessageW(editor, WM_KEYDOWN, VK_BACK as usize, 0);
+                repaint();
+                assert_eq!(super::super::win::dimensions(editor).0, width);
+            }
+            assert_eq!(text(editor), format!("{first_line}\n"));
+            assert_eq!(SendMessageW(editor, SCI_GETFIRSTVISIBLELINE, 0, 0), 0);
+        }
+    }
+
+    #[test]
     fn ime_cancel_removes_tentative_pinyin_without_entering_session_history() {
         use super::super::{history, scintilla::api::*};
         unsafe {

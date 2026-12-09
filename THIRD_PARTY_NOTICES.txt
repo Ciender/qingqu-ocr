@@ -10,7 +10,7 @@ Scintilla 5.6.9 — native plain-text editor, compiled statically.
   Source and original permission: vendor/scintilla/SOURCE.txt and License.txt.
   This distribution includes the core, headers and Win32 build sources only;
   upstream test suites, documentation and other platform ports are omitted.
-  The included upstream source files have not been modified.
+  The Win32 port reserves the vertical scrollbar gutter when enabled.
 
 Umi-OCR / GapTree — MIT, Copyright (c) 2023 hiroi-sora.
   Rust adaptations in src/text/layout/gap_tree.rs and src/text/layout.rs.

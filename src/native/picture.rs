@@ -1287,3 +1287,75 @@ fn picture_work_area(hwnd: HWND) -> (i32, i32) {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn showing_a_picture_preserves_the_active_window_and_its_focus() {
+        unsafe {
+            let instance = GetModuleHandleW(null());
+            RegisterClassExW(&WNDCLASSEXW {
+                cbSize: size_of::<WNDCLASSEXW>() as u32,
+                lpfnWndProc: Some(super::super::window_proc),
+                hInstance: instance,
+                lpszClassName: platform::wide("QingquOCR.Native.Window").as_ptr(),
+                ..Default::default()
+            });
+            let terminal = CreateWindowExW(
+                0,
+                platform::wide("STATIC").as_ptr(),
+                null(),
+                WS_POPUP,
+                0,
+                0,
+                320,
+                200,
+                null_mut(),
+                null_mut(),
+                instance,
+                null(),
+            );
+            assert!(!terminal.is_null());
+            let input = child(
+                terminal,
+                "EDIT",
+                "test selection",
+                WS_TABSTOP,
+                1,
+                null_mut(),
+            );
+            assert!(!input.is_null());
+            ShowWindow(terminal, SW_SHOW);
+            SetActiveWindow(terminal);
+            SetFocus(input);
+            assert_eq!(GetActiveWindow(), terminal);
+            assert_eq!(GetFocus(), input);
+
+            let image = StoredImage::intern(image::RgbaImage::from_pixel(
+                64,
+                64,
+                image::Rgba([0, 0, 0, 255]),
+            ))
+            .unwrap();
+            let pin = create(
+                "Clipboard picture test",
+                (66., 66.),
+                Content::Picture(Picture::new(ImageView::new(image))),
+                None,
+                "vscode",
+                false,
+                14.,
+            )
+            .unwrap();
+            assert_ne!(GetWindowLongPtrW(pin, GWL_STYLE) as u32 & WS_VISIBLE, 0);
+            assert_eq!(GetActiveWindow(), terminal);
+            assert_eq!(GetFocus(), input);
+            assert!(GetCapture().is_null());
+
+            DestroyWindow(pin);
+            DestroyWindow(terminal);
+        }
+    }
+}
